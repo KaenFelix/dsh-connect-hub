@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Connections",
-    "description": "Open Connections from the sidebar to manage every DeepSeek Harness connector in one place (Trae, WorkBuddy, Meoo, Huawei CodeArts, Qoder, and more to come): see which are installed and switched on, install or toggle them directly, and read each account's balance and expiry date side by side. Data stays in this browser; sync does not spend credits or change accounts."
+    "description": "Open Connections from the sidebar to manage every DeepSeek Harness connector in one place (Loomy, Trae, WorkBuddy, Meoo, Huawei CodeArts, Qoder, and more to come): see which are installed and switched on, install or toggle them directly, update one in place when a newer version is published, and read each account's balance and expiry date side by side. Data stays in this browser; sync does not spend credits or change accounts."
   },
   "panelLabel": "Connections",
   "title": "Connections",
