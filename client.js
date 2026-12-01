@@ -50,12 +50,15 @@ window.__ModuleLoader__.load({
       autoClose: '关闭自动刷新',
       syncDoneDetail: '已同步 {n} 个账号（新增 {added}，更新 {updated}）。',
       syncSomeFailed: '{sources} 未响应，可手动补充。',
-      syncNone: '没有检测到 Trae / WorkBuddy / Meoo 秒悟 / 码道 / Qoder 连接器；先手动添加订阅吧。',
+      syncNone: '没有检测到 Loomy / Trae / WorkBuddy / Meoo 秒悟 / 码道 / Qoder 连接器；先手动添加订阅吧。',
       syncNoAccounts: '连接器已响应，但没有读取到可用的积分数据（可能尚未登录）。',
       syncSourceIdle: '{sources} 已响应但没有账号（可能未登录）。',
       syncAllOff: '以下连接器已关闭或未安装，本次没有读取：{sources}。',
       syncFailed: '同步失败，请稍后再试。',
       listSep: '、',
+      sourceLoomy: 'Loomy',
+      loomySessionNote: '登录态 {n} 天后失效，需在 Loomy 客户端重新登录',
+      loomySessionNoteExpired: '登录态已过期，需在 Loomy 客户端重新登录',
       sourceTrae: 'Trae',
       sourceWorkBuddy: 'WorkBuddy',
       sourceMeoo: 'Meoo 秒悟',
@@ -89,7 +92,7 @@ window.__ModuleLoader__.load({
       filterDraft: '待补充',
       search: '搜索服务或账号',
       emptyTitle: '还没有订阅记录',
-      emptyDesc: '点「同步连接器」读取 Trae、WorkBuddy、Meoo 秒悟、华为云码道、Qoder 的积分与到期日。数据只来自连接器，这里不提供手工录入。',
+      emptyDesc: '点「同步连接器」读取 Loomy、Trae、WorkBuddy、Meoo 秒悟、华为云码道、Qoder 的积分与到期日。数据只来自连接器，这里不提供手工录入。',
       emptyFiltered: '没有符合条件的订阅',
       emptyFilteredDesc: '换个筛选条件或搜索词试试。',
       clearFilters: '清除筛选',
@@ -103,6 +106,7 @@ window.__ModuleLoader__.load({
       noExpiry: '未设置到期日',
       creditsUnit: '积分',
       badgeDraft: '待补充',
+      badgeNoDate: '未提供到期日',
       badgeEmpty: '已用完',
       badgeExpired: '已过期',
       badgeToday: '今天到期',
@@ -131,6 +135,28 @@ window.__ModuleLoader__.load({
       sourceDisable: '禁用',
       sourceDisableHint: '关闭 {service}，已同步的记录会保留',
       sourceDisabled: '{package} 已关闭，记录会保留。',
+      update: '更新',
+      updateHint: '更新到 {version}，期间连接器会短暂停止',
+      updateTitle: '更新 {name}',
+      updateStepChecking: '检查 {version}',
+      updateStepRemoving: '停止并移除 {version}',
+      updateStepInstalling: '从 {source} 安装 {version}',
+      updateStepRestoring: '重新安装 {version}',
+      updateRunning: '正在更新',
+      updateDone: '已更新到 {version}',
+      updateDoneDetail: '新版本已经开始运行。',
+      updateRestart: '已安装 {version}，重启后生效',
+      updateRestartDetail: '关闭并重新打开 DeepSeek Harness 后生效。',
+      updateFailed: '更新失败：{code}',
+      updateIncompatible: '{version} 与当前 DeepSeek Harness 不兼容，未更新。',
+      updateNetwork: '检查或下载失败，请稍后重试。',
+      updateUpToDate: '已经是最新版本。',
+      updateRestored: '更新失败，已恢复到 {version}',
+      updateLost: '与 DSH 的连接中断，无法确认更新结果；刷新页面查看当前版本。',
+      updateSourceDefault: '默认安装源',
+      updateClose: '关闭',
+      updateFinish: '完成',
+      updateRetry: '重试',
       connInstalledHint: '已安装但当前是关闭状态，点「启用」即可接入额度。',
       connAbsentHint: '还没有安装，点「安装」由插件管理器装好后自动同步。',
       connFailedHint: '已安装且已开启，但这次没起来。先「重试启动」，仍不行就去插件页看报错。',
@@ -186,12 +212,15 @@ window.__ModuleLoader__.load({
       autoClose: 'Turn auto refresh off',
       syncDoneDetail: 'Synced {n} accounts ({added} added, {updated} updated).',
       syncSomeFailed: '{sources} did not respond; add them manually.',
-      syncNone: 'No Trae, WorkBuddy, Meoo, CodeArts or Qoder connector was detected. Add a subscription manually.',
+      syncNone: 'No Loomy, Trae, WorkBuddy, Meoo, CodeArts or Qoder connector was detected. Add a subscription manually.',
       syncNoAccounts: 'The connectors responded, but no usable credit data was available. They may be signed out.',
       syncSourceIdle: '{sources} responded but has no account (it may be signed out).',
       syncAllOff: 'These connectors are switched off or not installed, so nothing was read: {sources}.',
       syncFailed: 'Sync failed. Try again later.',
       listSep: ', ',
+      sourceLoomy: 'Loomy',
+      loomySessionNote: 'Sign-in expires in {n} day(s); sign in again in the Loomy app',
+      loomySessionNoteExpired: 'Sign-in expired; sign in again in the Loomy app',
       sourceTrae: 'Trae',
       sourceWorkBuddy: 'WorkBuddy',
       sourceMeoo: 'Meoo',
@@ -225,7 +254,7 @@ window.__ModuleLoader__.load({
       filterDraft: 'Incomplete',
       search: 'Search services or accounts',
       emptyTitle: 'No subscriptions yet',
-      emptyDesc: 'Sync connectors to read credits and expiry dates from Trae, WorkBuddy, Meoo, CodeArts and Qoder. Entries come from connectors only; there is no manual entry.',
+      emptyDesc: 'Sync connectors to read credits and expiry dates from Loomy, Trae, WorkBuddy, Meoo, CodeArts and Qoder. Entries come from connectors only; there is no manual entry.',
       emptyFiltered: 'No matching subscriptions',
       emptyFilteredDesc: 'Try another filter or search term.',
       clearFilters: 'Clear filters',
@@ -239,6 +268,7 @@ window.__ModuleLoader__.load({
       noExpiry: 'No expiry date',
       creditsUnit: 'credits',
       badgeDraft: 'Incomplete',
+      badgeNoDate: 'No expiry reported',
       badgeEmpty: 'Used up',
       badgeExpired: 'Expired',
       badgeToday: 'Expires today',
@@ -267,6 +297,28 @@ window.__ModuleLoader__.load({
       sourceDisable: 'Disable',
       sourceDisableHint: 'Turn off {service}; synced records are kept',
       sourceDisabled: '{package} is switched off; its records are kept.',
+      update: 'Update',
+      updateHint: 'Update to {version}; the connector stops briefly',
+      updateTitle: 'Update {name}',
+      updateStepChecking: 'Checking {version}',
+      updateStepRemoving: 'Stopping and removing {version}',
+      updateStepInstalling: 'Installing {version} from {source}',
+      updateStepRestoring: 'Reinstalling {version}',
+      updateRunning: 'Updating',
+      updateDone: 'Updated to {version}',
+      updateDoneDetail: 'The new version is already running.',
+      updateRestart: 'Installed {version}; it takes effect after a restart',
+      updateRestartDetail: 'Quit and reopen DeepSeek Harness to load it.',
+      updateFailed: 'Update failed: {code}',
+      updateIncompatible: '{version} is incompatible with this DeepSeek Harness version and was not installed.',
+      updateNetwork: 'The check or download failed. Try again later.',
+      updateUpToDate: 'Already on the newest version.',
+      updateRestored: 'Update failed; restored {version}',
+      updateLost: 'The connection to DSH dropped, so the result is unknown. Refresh the page to see the current version.',
+      updateSourceDefault: 'default source',
+      updateClose: 'Close',
+      updateFinish: 'Done',
+      updateRetry: 'Retry',
       connInstalledHint: 'Installed but currently switched off. Enable it to read its credits.',
       connAbsentHint: 'Not installed yet. Install it here and its credits sync automatically.',
       connFailedHint: 'Installed and enabled, but it did not start this time. Retry, then check Plugins for the error.',
@@ -390,17 +442,25 @@ window.__ModuleLoader__.load({
       return due;
     }
 
-    /* The batch worth calling out on the card, or null when there is only one. */
+    /* The batch worth calling out on the card, or null when there is nothing to
+       separate it from the rest.
+
+       Two shapes deserve the sentence: a batch that lapses earlier than the
+       next one, and a batch that is only PART of the balance — Loomy's daily
+       gift is exactly that, because the rest of the balance carries no deadline
+       at all. Without the second shape a single partial batch would stay
+       invisible, which is how "其中 4,991 积分今天到期" went missing. */
     function urgentLotOf(entry) {
       const lots = liveLots(entry);
-      if (lots.length < 2) return null;
+      if (lots.length === 0) return null;
       const first = lots[0];
-      const second = lots[1];
-      if (String(first.expiresAt) === String(second.expiresAt)) return null;
       /* Only worth a callout once that batch is actually close. */
       const days = daysUntil(first.expiresAt);
-      if (days === null || days > 7) return null;
-      return first;
+      if (days === null || days < 0 || days > 7) return null;
+      if (lots.length >= 2) return String(first.expiresAt) === String(lots[1].expiresAt) ? null : first;
+      const credits = asNumber(entry.credits);
+      const lotCredits = asNumber(first.credits);
+      return credits !== null && lotCredits !== null && lotCredits < credits ? first : null;
     }
 
     /* Credits that actually lapse inside `within` days: the batches inside the
@@ -417,13 +477,27 @@ window.__ModuleLoader__.load({
       return soon > 0 ? soon : asNumber(entry.credits) || 0;
     }
 
+    /* Sources whose upstream publishes no credit deadline at all. For those a
+       missing date is a fact about the API, not an incomplete record, so they
+       must not be filed under 待补充 — which is what a connector-synced row with
+       a real balance used to become the moment its session date stopped being
+       passed off as an expiry. Loomy is the only one today: `/state` exposes
+       two balance buckets and a SESSION expiry, and no credit dates. */
+    const DATE_OPTIONAL_SOURCES = new Set(['loomy']);
+    function dateOptional(entry) {
+      const key = sourceKeyOf(entry);
+      return key !== null && DATE_OPTIONAL_SOURCES.has(key);
+    }
+
     function statusOf(entry) {
       if (!entry) return 'draft';
+      const credits = asNumber(entry.credits);
+      if (credits === null) return 'draft';
       const due = dueOf(entry);
-      if (!due || entry.credits === null || entry.credits === undefined) return 'draft';
+      if (!due) return dateOptional(entry) && credits > 0 ? 'idle' : 'draft';
       const days = daysUntil(due);
       if (days === null) return 'draft';
-      if (entry.credits <= 0) return days < 0 ? 'expired' : 'empty';
+      if (credits <= 0) return days < 0 ? 'expired' : 'empty';
       if (days < 0) return 'expired';
       if (days <= 7) return 'warn';
       if (days <= 30) return 'brand';
@@ -483,6 +557,9 @@ window.__ModuleLoader__.load({
       if (days === 1) return t('badgeTomorrow');
       if (days !== null && days >= 2 && urgentLotOf(entry)) return t('badgePartial', { n: days });
       if (days !== null) return t('badgeDays', { n: days });
+      /* No date at all: a connector that never publishes one is not an
+         incomplete record, so it must not borrow the 待补充 badge. */
+      if (dateOptional(entry) && (asNumber(entry.credits) || 0) > 0) return t('badgeNoDate');
       return t('badgeDraft');
     }
 
@@ -518,12 +595,15 @@ window.__ModuleLoader__.load({
          meoo       meoo.com favicon              (alicdn, 184px)
          madao      codearts.huaweicloud.com      (the CodeArts brand mark)
          qoder      www.qoder.com favIcon.svg     (rasterized)
+         loomy      Loomy.app/Contents/Resources/icon.icns (the vendor's own
+                    app icon, rasterized to 128px — not a favicon scrape)
 
        The revision in each file name is the content hash, matching the
        framework's `./assets/*` convention: a changed file gets a new URL, so a
        stale cache can never show the wrong logo. `sources.md` beside the images
        records what each file came from. */
     const BRAND_ASSETS = {
+      loomy: 'loomy-7b2dbd28502f.png',
       trae: 'trae-35d7c9b8eb9b.png',
       workbuddy: 'workbuddy-c398bbf5f99a.png',
       meoo: 'meoo-445128ff6dcb.png',
@@ -564,6 +644,7 @@ window.__ModuleLoader__.load({
       const name = String(service || '').trim();
       if (name === '') return null;
       const lower = name.toLowerCase();
+      if (lower.indexOf('loomy') >= 0 || name.indexOf('讯飞') >= 0) return 'loomy';
       if (lower.indexOf('trae') >= 0) return 'trae';
       if (lower.indexOf('workbuddy') >= 0 || lower.indexOf('work buddy') >= 0) return 'workbuddy';
       if (lower.indexOf('meoo') >= 0 || name.indexOf('秒悟') >= 0) return 'meoo';
@@ -913,7 +994,11 @@ window.__ModuleLoader__.load({
             total: item.total === undefined ? null : item.total,
             expiresAt: item.expiresAt || null,
             lots: cleanLots(item.lots),
-            note: '',
+            /* The update path below already carries `note` forward; the add
+               path used to hardcode it away, so a source that explained itself
+               in `note` lost the sentence on its very first sync and only got
+               it back on the second. Keep the two paths symmetric. */
+            note: typeof item.note === 'string' ? item.note : '',
             sourceKey: item.sourceKey,
             createdAt: now,
             updatedAt: now
@@ -1491,6 +1576,136 @@ window.__ModuleLoader__.load({
       return out;
     }
 
+    /* Loomy (讯飞办公助手) — the one source whose numbers come from a gateway
+       that is itself a DSH plugin (dsh-connect-loomy-kit), not from a desktop
+       client's local cache.
+
+       Read from the kit's `/state`, which already merges the totals: every
+       account row carries `available` / `balance` / `daily_balance`, and the
+       upstream reads them per account. One account = one row, keyed by
+       `userid` rather than the pool's display name — the name is derived from
+       the phone number's last four digits and collides whenever two accounts
+       share it.
+
+       Two deliberate choices about the two fields this source cannot honestly
+       fill:
+
+       1. **No progress bar.** `balance + daily_balance` does not reconcile with
+          `available` (measured: 5000 + 5000 vs 9991), because the upstream
+          returns all three independent buckets. Feeding the sum in as `total`
+          would draw a meter that means nothing, so `total` stays null and the
+          card shows the number alone.
+
+       2. **`expiresAt` is null; the only credit deadline is a LOT.** Loomy has
+          no per-grant dates (its `/points/records` carries balance,
+          `dailyBalance` and `availableBalance`, nothing else), so the session
+          expiry the pool records in `expire_at` is NOT a credit deadline, and
+          passing it off as one (`9991 分 13 天后到期`) was reading as "these
+          points are safe for two weeks" while the daily gift lapses today.
+          The session date now lives only in `note` where it belongs.
+
+          The one dated bucket is `daily_balance`, the daily gift: it is spent
+          or lapses with the day. It becomes a lot dated today (see
+          `loomyDailyResetDate`), which is what makes the card say "今天到期"
+          and the 7-day total count those credits. When the gift is empty there
+          is no lot at all and the card shows "未提供到期日" (see
+          `DATE_OPTIONAL_SOURCES`), never the session date. */
+
+    /* The day Loomy's daily gift lapses, in the zone the account is billed in.
+       Expiries in this file are date-granular everywhere else, so the lot says
+       "今天" for as long as the gift is still spendable today — it is the end
+       of that day, not the start of the next one, that voids it.
+
+       The upstream publishes no timestamp for this bucket, so the date is
+       INFERRED from "daily". If Loomy turns out to reset on a rolling 24-hour
+       window instead of at local midnight, this constant is the one line to
+       change — and if it turns out to be rolling, the date has to come from
+       upstream rather than being inferred at all. */
+    const LOOMY_RESET_ZONE = 'Asia/Shanghai';
+    function loomyDailyResetDate() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: LOOMY_RESET_ZONE,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(new Date());
+        const pick = function (type) {
+          for (let i = 0; i < parts.length; i += 1) {
+            if (parts[i].type === type) return parts[i].value;
+          }
+          return null;
+        };
+        const year = pick('year');
+        const month = pick('month');
+        const day = pick('day');
+        if (year !== null && month !== null && day !== null) return year + '-' + month + '-' + day;
+      } catch (error) {
+        /* No Intl/timeZone data: fall back to the page's own calendar, which is
+           right whenever the user sits in the same zone as the account. */
+      }
+      return dateFromMs(Date.now());
+    }
+
+    async function syncLoomy() {
+      const payload = await getJson('/plugins/dsh-connect-loomy-kit/state', 25000);
+      if (payload === null || payload.ok !== true) return null;
+      const body = payload.data;
+      if (!body || typeof body !== 'object') return null;
+      const rows = Array.isArray(body.accounts) ? body.accounts : [];
+      const out = [];
+      rows.forEach(function (row) {
+        if (!row || typeof row !== 'object' || row.enabled === false) return;
+        /* `available` is null for the first second or two after the gateway
+           starts, before its first quota read lands (measured: null at t+2s,
+           9991 at t+4s). Skipping those rows — the rule the other five sources
+           use — made the account invisible exactly when a sync races a fresh
+           start, which reads as "connector connected but no account".
+           Emitting the row with `credits: null` instead keeps the identity on
+           screen ("—" until the number arrives) and lets the next sync fill it
+           in. The identity is trustworthy here, which is not true of a source
+           whose rows only exist once a balance read succeeds. */
+        const value = asNumber(row.available);
+        const name = typeof row.name === 'string' ? row.name : '';
+        const userid = typeof row.userid === 'string' ? row.userid : '';
+        const masked = typeof row.loginid_masked === 'string' && row.loginid_masked !== ''
+          ? row.loginid_masked
+          : name;
+        /* `expire_at` (epoch seconds) is the SESSION expiry and deliberately
+           does not become `expiresAt`: see the header comment. It survives
+           only inside `note` below, where it reads as what it is. */
+        const daysLeft = asNumber(row.session_days_left);
+        /* The note has to survive a language switch: `localeT` is the same
+           binder every rendered label uses, and it falls back to the key when
+           the locale has not been bound yet (first paint of a cold start). */
+        const note = daysLeft !== null && daysLeft > 0
+          ? localeT('loomySessionNote', { n: Math.max(1, Math.round(daysLeft)) })
+          : localeT('loomySessionNoteExpired');
+        /* The daily gift is the only bucket with a real deadline. It is capped
+           by `available` so a torn read (daily bucket ahead of the total) can
+           never make the batch bigger than the balance on screen. */
+        const daily = asNumber(row.daily_balance);
+        const dailyCredits = daily !== null && daily > 0
+          ? (value === null ? daily : Math.min(daily, value))
+          : 0;
+        out.push({
+          sourceKey: 'loomy:' + (userid || name || 'account'),
+          service: 'Loomy',
+          account: masked,
+          plan: 'Loomy',
+          credits: value,
+          /* See the header comment: no honest denominator exists. */
+          total: null,
+          expiresAt: null,
+          lots: dailyCredits > 0
+            ? [{ credits: dailyCredits, expiresAt: loomyDailyResetDate() }]
+            : [],
+          note: note
+        });
+      });
+      return out;
+    }
+
     /* Which connectors the Host says are installed and switched on, and which
        of those actually mounted. `installed` and `enabled` are separate answers
        on purpose: a profile dependency that is installed but not selected has
@@ -1502,6 +1717,8 @@ window.__ModuleLoader__.load({
        on an unknown answer would silently drop a user's accounts. */
     const INSTALL_ROUTE = '/plugins/dsh-connect-hub/install';
     const SWITCH_ROUTE = '/plugins/dsh-connect-hub/enable';
+    const UPDATES_ROUTE = '/plugins/dsh-connect-hub/updates';
+    const UPDATE_ROUTE = '/plugins/dsh-connect-hub/update';
     let sourceState = { known: false, map: null };
     let sourceStateAt = 0;
     /* Mounted surfaces that render the Host's connector states. A change made
@@ -1592,6 +1809,7 @@ window.__ModuleLoader__.load({
        the editor's datalist offer these, so a manual entry starts with the
        same spelling the sync would produce. */
     const SOURCE_SERVICE = {
+      loomy: 'Loomy',
       trae: 'Trae',
       workbuddy: 'WorkBuddy',
       meoo: 'Meoo 秒悟',
@@ -1622,6 +1840,10 @@ window.__ModuleLoader__.load({
     /* What each source is, for the source list. Kept beside SOURCE_SERVICE so
        the panel can name a connector it has never synced with. */
     const SOURCE_INFO = {
+      /* The kit is local-only for now, so it has no upstream repo to link to.
+         `repo: null` is the shape the card already handles for a source with
+         no public home. */
+      loomy: { service: 'Loomy', repo: null },
       trae: { service: 'Trae', repo: 'https://github.com/dingminhua/dsh-connect-trae' },
       workbuddy: { service: 'WorkBuddy', repo: 'https://github.com/dingminhua/dsh-connect-workbuddy' },
       meoo: { service: 'Meoo 秒悟', repo: 'https://github.com/xinstart-1/dsh-connect-meoo' },
@@ -1666,7 +1888,176 @@ window.__ModuleLoader__.load({
       return changeSource(SWITCH_ROUTE, key, 30000, { enabled: enabled });
     }
 
+    /* ---- updates ----
+ 
+       The Host answers which installed connectors have a newer published
+       version; a package it has not checked yet comes back as `checking` and
+       the answer is asked for again a moment later. The page never runs pnpm
+       itself and never guesses a version: everything shown here comes from the
+       Host's own `listVersions` answer. */
+
+    const UPDATES_CACHE_MS = 5 * 60 * 1000;
+    const UPDATES_POLL_MS = 2500;
+    const UPDATES_POLLS_MAX = 24;
+    let updatesCache = { at: 0, value: null };
+    let updatesRun = null;
+
+    /** One Host answer as `{ supported, map, checking }`, or no map at all. */
+    function readUpdatesDocument(data) {
+      if (!data || data.supported !== true || !Array.isArray(data.connectors)) {
+        return { supported: false, map: null, checking: [] };
+      }
+      const map = new Map();
+      data.connectors.forEach(function (row) {
+        if (row && typeof row.key === 'string') map.set(row.key, row);
+      });
+      return {
+        supported: true,
+        map: map,
+        checking: Array.isArray(data.checking) ? data.checking : []
+      };
+    }
+
+    /**
+     * Read the Host's update inventory.
+     *
+     * An answer that is still collecting checks is not cached: the page polls
+     * it, and caching it would poll a stale "checking" forever. A finished
+     * answer is kept briefly so opening the panel twice does not re-run pnpm
+     * version lookups.
+     */
+    function loadUpdates(force) {
+      const now = Date.now();
+      if (!force && updatesCache.value !== null && now - updatesCache.at < UPDATES_CACHE_MS) {
+        return Promise.resolve(updatesCache.value);
+      }
+      /* A forced read (right after an update) must not reuse a request that
+         was already in flight, or the card would keep offering the version
+         that just landed; wait for that request and ask again. */
+      if (updatesRun !== null) {
+        return force ? updatesRun.then(function () { return loadUpdates(true); }) : updatesRun;
+      }
+      updatesRun = (async function () {
+        const controller = new AbortController();
+        const timer = window.setTimeout(function () { controller.abort(); }, 15000);
+        try {
+          const response = await fetch(UPDATES_ROUTE, {
+            signal: controller.signal,
+            headers: { accept: 'application/json' }
+          });
+          if (!response.ok) return { supported: false, map: null, checking: [] };
+          const value = readUpdatesDocument(await response.json());
+          if (value.supported && value.checking.length === 0) {
+            updatesCache = { at: Date.now(), value: value };
+          }
+          return value;
+        } catch (error) {
+          /* A Host that cannot answer is "no update button", not an error the
+             panel should shout about. */
+          return { supported: false, map: null, checking: [] };
+        } finally {
+          window.clearTimeout(timer);
+          updatesRun = null;
+        }
+      })();
+      return updatesRun;
+    }
+
+    /* Which registry a target comes from, in words the step line can use. The
+       official npm registry is the default the manager falls back to, so it
+       reads as "默认安装源" just like the Plugins page's own update dialog. */
+    function registryLabel(registry, t) {
+      if (typeof registry !== 'string' || registry === '') return t('updateSourceDefault');
+      try {
+        const host = new URL(registry).host;
+        if (host === 'registry.npmjs.org') return t('updateSourceDefault');
+        return host;
+      } catch (error) {
+        return t('updateSourceDefault');
+      }
+    }
+
+    /**
+     * Run one update and hand every streamed line to `onEvent`.
+     *
+     * The Host answers `application/x-ndjson`: a `step` line per step it
+     * announces, then one `result`. Resolves with the result line, or with a
+     * synthetic failure when the transport itself broke.
+     */
+    async function streamUpdate(key, onEvent) {
+      const controller = new AbortController();
+      /* pnpm can be slow, but five minutes is a bound, not a promise: the
+         dialog stays open and the Host keeps working if this fires. */
+      const timer = window.setTimeout(function () { controller.abort(); }, 5 * 60 * 1000);
+      let final = null;
+      try {
+        const response = await fetch(UPDATE_ROUTE, {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            'content-type': 'application/json',
+            accept: 'application/x-ndjson'
+          },
+          body: JSON.stringify({ key: key })
+        });
+        /* A refusal is plain JSON, not a stream: "already up to date" and
+           "not updatable" arrive with status 200 and no step lines, so they
+           must be read as a document instead of waiting for an answer line. */
+        const kind = response.headers.get('content-type') || '';
+        if (kind.indexOf('application/x-ndjson') < 0
+          || !response.body || typeof response.body.getReader !== 'function') {
+          let refusal = null;
+          try {
+            refusal = await response.json();
+          } catch (error) {
+            refusal = null;
+          }
+          return Object.assign({ type: 'result', ok: false }, refusal || {}, {
+            code: refusal && typeof refusal.code === 'string'
+              ? refusal.code
+              : 'http-' + response.status
+          });
+        }
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        const handle = function (line) {
+          if (line === '') return;
+          let event;
+          try {
+            event = JSON.parse(line);
+          } catch (error) {
+            return;
+          }
+          if (!event || typeof event !== 'object') return;
+          if (event.type === 'result') final = event;
+          onEvent(event);
+        };
+        for (;;) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          buffer += decoder.decode(chunk.value, { stream: true });
+          let at;
+          while ((at = buffer.indexOf('\n')) !== -1) {
+            handle(buffer.slice(0, at).trim());
+            buffer = buffer.slice(at + 1);
+          }
+        }
+        if (buffer.trim() !== '') handle(buffer.trim());
+        return final || { type: 'result', ok: false, code: 'no-answer' };
+      } catch (error) {
+        return {
+          type: 'result',
+          ok: false,
+          code: error && error.name === 'AbortError' ? 'timeout' : 'network'
+        };
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+
     const SYNC_SOURCES = [
+      { key: 'loomy', labelKey: 'sourceLoomy', load: syncLoomy },
       { key: 'trae', labelKey: 'sourceTrae', load: syncTrae },
       { key: 'workbuddy', labelKey: 'sourceWorkBuddy', load: syncWorkBuddy },
       { key: 'meoo', labelKey: 'sourceMeoo', load: syncMeoo },
@@ -1987,7 +2378,8 @@ window.__ModuleLoader__.load({
         row: row,
         installed: row ? row.installed === true : false,
         enabled: row ? row.enabled === true : false,
-        available: row ? row.available === true : false
+        available: row ? row.available === true : false,
+        version: row && typeof row.version === 'string' ? row.version : null
       };
     }
 
@@ -2017,6 +2409,22 @@ window.__ModuleLoader__.load({
       const installed = state.installed;
       const enabled = state.enabled;
       const available = state.available;
+      /* The Host's answer about a newer published version, when there is one.
+         A `link:` copy has none, and a Host without the update API reports
+         nothing, so the button simply does not appear there. */
+      const update = props.update || null;
+      const canUpdate = installed === true
+        && !!update
+        && update.available === true
+        && typeof update.latestVersion === 'string';
+      /* The inventory row carries the installed version even when there is no
+         newer one, so the card keeps naming what is on disk after an update
+         instead of dropping the version with the update offer. */
+      const installedVersion = installed
+        ? (update && typeof update.installedVersion === 'string'
+          ? update.installedVersion
+          : (typeof state.version === 'string' ? state.version : null))
+        : null;
 
       let badge;
       let tone;
@@ -2094,8 +2502,21 @@ window.__ModuleLoader__.load({
         h('div', { className: 'cr-card-foot' },
           h('span', { className: 'cr-origin' },
             h('i', { className: 'cr-origin-dot', 'aria-hidden': 'true' }),
-            t(!installed ? 'connAbsentOrigin' : available ? 'connIdleOrigin' : 'connInstalledOrigin')),
-          h('div', { className: 'cr-conn-action' }, action)
+            t(!installed ? 'connAbsentOrigin' : available ? 'connIdleOrigin' : 'connInstalledOrigin'),
+            installedVersion === null ? null : h('span', { className: 'cr-origin-ver' }, ' · v' + installedVersion)),
+          h('div', { className: 'cr-conn-action' },
+            canUpdate ? h('button', {
+              type: 'button',
+              className: 'cr-btn cr-src-btn cr-update-btn',
+              onClick: function () { props.onUpdate(key); },
+              disabled: busy,
+              title: t('updateHint', { version: update.latestVersion })
+            },
+              h(IconDownload, { size: 12 }),
+              t('update'),
+              h('span', { className: 'cr-update-ver' }, 'v' + update.latestVersion)
+            ) : null,
+            action)
         )
       );
     }
@@ -2159,11 +2580,15 @@ window.__ModuleLoader__.load({
         const due = dueOf(active);
         const days = daysUntil(due);
         const urgent = urgentLotOf(active);
-        const tone = days <= 1 ? 'error' : days <= 7 ? 'warn' : 'brand';
+        const tone = days === null ? 'brand' : days <= 1 ? 'error' : days <= 7 ? 'warn' : 'brand';
         const account = [active.account, active.plan].filter(Boolean).join(' · ');
-        const description = active.note || (urgent
+        /* A dated batch is the actionable thing, so it outranks the free-form note:
+           Loomy's note is about the SIGN-IN deadline, and putting that sentence
+           here while the chips count down to today read as two different
+           deadlines in one card. The note still renders on the card below. */
+        const description = urgent
           ? t('heroActiveDescLot', { credits: formatNum(urgent.credits), date: formatDate(urgent.expiresAt) })
-          : t('heroActiveDesc', { credits: formatNum(active.credits), date: formatDate(due) }));
+          : (active.note || t('heroActiveDesc', { credits: formatNum(active.credits), date: formatDate(due) }));
         return h('section', { className: 'cr-hero cr-hero-active cr-tone-' + tone },
           h('div', { className: 'cr-hero-copy' },
             h('div', { className: 'cr-hero-kicker' }, h(IconSpark, { size: 13 }), t('heroUseFirst')),
@@ -2259,16 +2684,32 @@ window.__ModuleLoader__.load({
         h('div', { className: 'cr-card-foot' },
           h('span', { className: 'cr-origin' }, h('i', { className: 'cr-origin-dot', 'aria-hidden': 'true' }),
             entry.sourceKey ? t('synced') : t('legacyManual')),
-          /* The connector's off switch, on one card per service. It is the
-             same switch the Plugins page has; the card disappears and comes
-             back with the connector, and the stored record is never deleted. */
-          props.toggle ? h('button', {
-            type: 'button',
-            className: 'cr-btn cr-btn-ghost cr-src-btn cr-card-switch',
-            onClick: function () { props.toggle.onToggle(props.toggle.key, false); },
-            disabled: props.toggle.busy,
-            title: props.t('sourceDisableHint', { service: entry.service })
-          }, props.toggle.busy ? h(Spinner) : h(IconPower, { size: 12 }), props.t('sourceDisable')) : null
+          /* The connector's own actions, on one card per service: update when
+             the Host reports a newer published version, and the off switch the
+             Plugins page also has. Both belong to the connector, not to this
+             account card — the card disappears and comes back with the
+             connector, and the stored record is never deleted. */
+          props.toggle ? h('div', { className: 'cr-card-actions' },
+            props.toggle.update && props.toggle.update.available === true
+              && typeof props.toggle.update.latestVersion === 'string' ? h('button', {
+                type: 'button',
+                className: 'cr-btn cr-src-btn cr-update-btn cr-card-switch',
+                onClick: function () { props.toggle.onUpdate(props.toggle.key); },
+                disabled: props.toggle.busy,
+                title: props.t('updateHint', { version: props.toggle.update.latestVersion })
+              },
+                h(IconDownload, { size: 12 }),
+                props.t('update'),
+                h('span', { className: 'cr-update-ver' }, 'v' + props.toggle.update.latestVersion)
+              ) : null,
+            h('button', {
+              type: 'button',
+              className: 'cr-btn cr-btn-ghost cr-src-btn cr-card-switch',
+              onClick: function () { props.toggle.onToggle(props.toggle.key, false); },
+              disabled: props.toggle.busy,
+              title: props.t('sourceDisableHint', { service: entry.service })
+            }, props.toggle.busy ? h(Spinner) : h(IconPower, { size: 12 }), props.t('sourceDisable'))
+          ) : null
         )
       );
     }
@@ -2784,6 +3225,246 @@ window.__ModuleLoader__.load({
 @keyframes cr-pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 `;
 
+    /* The update dialog, modelled on the Plugins page's own: a title, the Host's
+   steps with a state each, and one action that is disabled while the update
+   runs. It opens already running — the click on 更新 is the confirmation, and
+   the Host announces `checking` first anyway — so there is no second "are you
+   sure" step between the user and the work. */
+    function UpdateDialog(props) {
+      const t = props.t;
+      const target = props.target;
+      const [attempt, setAttempt] = React.useState(0);
+      const [step, setStep] = React.useState('checking');
+      const [phase, setPhase] = React.useState('running');
+      const [result, setResult] = React.useState(null);
+      const closeRef = React.useRef(null);
+      const dialogRef = React.useRef(null);
+      const settledRef = React.useRef(props.onSettled);
+
+      React.useEffect(function () {
+        settledRef.current = props.onSettled;
+      }, [props.onSettled]);
+
+      /* Focus comes back to whatever opened the dialog, so a keyboard user is
+         not dropped at the top of the page. While the update runs the close
+         button is disabled and cannot take focus, so the card itself does: its
+         keydown handler then keeps Tab inside. */
+      React.useEffect(function () {
+        const previous = document.activeElement;
+        if (closeRef.current !== null && !closeRef.current.disabled) closeRef.current.focus();
+        else if (dialogRef.current !== null) dialogRef.current.focus();
+        return function () {
+          if (previous && typeof previous.focus === 'function') previous.focus();
+        };
+      }, []);
+
+      React.useEffect(function () {
+        function onKey(event) {
+          if (event.key !== 'Escape') return;
+          /* A running update keeps its dialog: closing it would hide the only
+             place the outcome appears. */
+          if (phase === 'running') return;
+          props.onClose();
+        }
+        document.addEventListener('keydown', onKey);
+        return function () {
+          document.removeEventListener('keydown', onKey);
+        };
+      }, [phase]);
+
+      React.useEffect(function () {
+        let alive = true;
+        setPhase('running');
+        setStep('checking');
+        setResult(null);
+        streamUpdate(target.key, function (event) {
+          if (!alive) return;
+          if (event.type === 'step' && typeof event.step === 'string') setStep(event.step);
+        }).then(function (final) {
+          if (!alive) return;
+          setResult(final);
+          setPhase(final && final.ok ? 'done' : 'error');
+          if (settledRef.current) settledRef.current(final);
+        });
+        return function () {
+          alive = false;
+        };
+      }, [attempt, target.key]);
+
+      const running = phase === 'running';
+      const ranks = { checking: 0, removing: 1, installing: 2, restoring: 3 };
+      const current = ranks[step] === undefined ? 0 : ranks[step];
+      const restoring = step === 'restoring' || !!(result && result.restored);
+
+      /* Each step's state relative to the Host's current one. A step the Host
+         passed is done; the current one runs; the rest wait. On a failure the
+         current step is the one that failed, and a restore becomes its own
+         row because the Host really did reinstall the old version. */
+      function stepState(rank) {
+        if (phase === 'done') return 'done';
+        if (phase !== 'error') {
+          if (rank < current) return 'done';
+          return rank === current ? 'active' : 'pending';
+        }
+        if (step === 'restoring') {
+          if (rank < 2) return 'done';
+          return rank === 2 ? 'error' : 'pending';
+        }
+        if (rank < current) return 'done';
+        return rank === current ? 'error' : 'pending';
+      }
+
+      const rows = [
+        { id: 'checking', rank: 0, label: t('updateStepChecking', { version: target.to }) },
+        { id: 'removing', rank: 1, label: t('updateStepRemoving', { version: target.from }) },
+        { id: 'installing', rank: 2, label: t('updateStepInstalling', { source: target.sourceLabel, version: target.to }) }
+      ];
+      if (restoring) {
+        rows.push({ id: 'restoring', rank: 3, label: t('updateStepRestoring', { version: target.from }) });
+      }
+
+      /* What the dialog says under the steps once the Host has answered. */
+      let note = null;
+      let failure = null;
+      if (phase === 'done') {
+        const installed = result && typeof result.installedVersion === 'string' && result.installedVersion !== ''
+          ? result.installedVersion
+          : target.to;
+        note = result && result.application === 'restart-required'
+          ? t('updateRestart', { version: installed }) + ' ' + t('updateRestartDetail')
+          : t('updateDone', { version: installed }) + ' ' + t('updateDoneDetail');
+      } else if (phase === 'error') {
+        failure = updateFailure(result, target, t);
+        note = failure.text;
+      }
+
+      function stepIcon(state) {
+        if (state === 'done') return h('span', { className: 'cr-step-icon' }, h(IconCheck, { size: 10 }));
+        if (state === 'active') return h('span', { className: 'cr-step-icon' }, h(Spinner));
+        if (state === 'error') return h('span', { className: 'cr-step-icon' }, h(IconX, { size: 10 }));
+        return h('span', { className: 'cr-step-icon' });
+      }
+
+      let footer;
+      if (running) {
+        footer = h('button', {
+          type: 'button',
+          className: 'cr-btn cr-btn-ghost cr-modal-action',
+          disabled: true
+        }, t('updateRunning'));
+      } else if (phase === 'error' && failure && failure.retryable) {
+        footer = h(React.Fragment, null,
+          h('button', {
+            type: 'button',
+            className: 'cr-btn cr-btn-ghost cr-modal-action',
+            onClick: function () { props.onClose(); }
+          }, t('updateClose')),
+          h('button', {
+            type: 'button',
+            className: 'cr-btn cr-btn-primary cr-modal-action',
+            onClick: function () { setAttempt(attempt + 1); }
+          }, t('updateRetry'))
+        );
+      } else {
+        footer = h('button', {
+          type: 'button',
+          className: 'cr-btn cr-btn-primary cr-modal-action',
+          onClick: function () { props.onClose(); }
+        }, phase === 'error' ? t('updateClose') : t('updateFinish'));
+      }
+
+      /* Keep Tab inside the dialog: the page behind is dimmed and out of
+         reach, so focus must not wander into it (and while the update runs the
+         close button is disabled, so the dialog would otherwise have no
+         reachable control at all). */
+      function keepFocusInside(event) {
+        if (event.key !== 'Tab') return;
+        const focusables = event.currentTarget.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const atCard = document.activeElement === event.currentTarget;
+        if (event.shiftKey && (atCard || document.activeElement === first)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (atCard || document.activeElement === last)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+
+      return h('div', {
+        className: 'cr-modal-scrim',
+        onMouseDown: function (event) {
+          if (event.target !== event.currentTarget || running) return;
+          props.onClose();
+        }
+      },
+        h('div', {
+          ref: dialogRef,
+          tabIndex: -1,
+          className: 'cr-modal',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-labelledby': 'cr-update-title',
+          'aria-describedby': 'cr-update-note',
+          onKeyDown: keepFocusInside
+        },
+          h('div', { className: 'cr-modal-head' },
+            h('h2', { className: 'cr-modal-title', id: 'cr-update-title' }, t('updateTitle', { name: target.service })),
+            h('button', {
+              ref: closeRef,
+              type: 'button',
+              className: 'cr-modal-close',
+              'aria-label': t('updateClose'),
+              disabled: running,
+              onClick: function () { props.onClose(); }
+            }, h(IconX, { size: 14 }))
+          ),
+          h('div', { className: 'cr-modal-steps' }, rows.map(function (row) {
+            const state = stepState(row.rank);
+            return h('div', { key: row.id, className: 'cr-step cr-step-' + state },
+              stepIcon(state),
+              h('span', { className: 'cr-step-label' }, row.label)
+            );
+          })),
+          h('p', {
+            id: 'cr-update-note',
+            className: 'cr-modal-note' + (note === null ? ' cr-visually-hidden' : ' cr-modal-note-' + phase),
+            role: 'status'
+          }, note === null ? '' : note),
+          h('div', { className: 'cr-modal-foot' }, footer)
+        )
+      );
+    }
+
+    /**
+     * One failed update as a sentence the dialog can show, plus whether a
+     * retry could plausibly help (the same version, tried again).
+     */
+    function updateFailure(result, target, t) {
+      const code = result && typeof result.code === 'string' ? result.code : 'operation-error';
+      if (result && result.restored) {
+        return { text: t('updateRestored', { version: target.from }), retryable: true };
+      }
+      if (code === 'incompatible-version') {
+        return { text: t('updateIncompatible', { version: target.to }), retryable: false };
+      }
+      if (code === 'up-to-date') return { text: t('updateUpToDate'), retryable: false };
+      if (code === 'update-unavailable') return { text: t('sourceNoManager'), retryable: false };
+      if (code === 'no-answer') return { text: t('updateLost'), retryable: false };
+      if (code === 'check-failed' || code === 'network' || code === 'timeout'
+        || code.indexOf('http-') === 0) {
+        return { text: t('updateNetwork'), retryable: true };
+      }
+      return { text: t('updateFailed', { code: code }), retryable: true };
+    }
+
     function Page(props) {
       const t = props.t;
       const storeState = useStore();
@@ -2800,6 +3481,11 @@ window.__ModuleLoader__.load({
          longer greys out WorkBuddy's button. */
       const [installing, setInstalling] = React.useState(function () { return new Set(); });
       const [installOutcome, setInstallOutcome] = React.useState(null);
+      /* The Host's update inventory, plus the connector whose update dialog is
+         open. `map: null` means the Host does not offer updates here (an older
+         Host or a non-registry copy), and no update button is drawn. */
+      const [updates, setUpdates] = React.useState({ supported: false, map: null, checking: [] });
+      const [updateTarget, setUpdateTarget] = React.useState(null);
       const [, tick] = React.useState(0);
       const autoState = useAutoSettings();
       const auto = autoState[0];
@@ -2864,6 +3550,64 @@ window.__ModuleLoader__.load({
           window.clearTimeout(id);
         };
       }, [notice]);
+
+      /* Ask the Host which connectors have a newer published version, and ask
+         again while it is still checking. The first answer lists a checked
+         package or marks it `checking`; polling turns the latter into the
+         former without holding one request open for every version lookup. */
+      React.useEffect(function () {
+        let alive = true;
+        let timer = null;
+        let polls = 0;
+        function pull(force) {
+          loadUpdates(force).then(function (next) {
+            if (!alive) return;
+            setUpdates(next);
+            if (next.checking.length > 0 && polls < UPDATES_POLLS_MAX) {
+              polls += 1;
+              timer = window.setTimeout(function () { pull(false); }, UPDATES_POLL_MS);
+            }
+          });
+        }
+        pull(false);
+        return function () {
+          alive = false;
+          if (timer !== null) window.clearTimeout(timer);
+        };
+      }, []);
+
+      /* Open the dialog on the Host's own answer. Nothing is recomputed here:
+         if the row no longer offers a version, the click does nothing rather
+         than starting an update the Host would refuse. */
+      function openUpdate(key) {
+        const row = updates.map === null ? null : updates.map.get(key);
+        if (!row || row.available !== true || typeof row.latestVersion !== 'string') return;
+        const info = SOURCE_INFO[key] || { service: key, repo: null };
+        setUpdateTarget({
+          key: key,
+          service: info.service,
+          package: row.package,
+          from: typeof row.installedVersion === 'string' ? row.installedVersion : '',
+          to: row.latestVersion,
+          sourceLabel: registryLabel(row.source, t)
+        });
+      }
+
+      /* After the dialog's answer the bundle has a new version and may have
+         restarted. Re-read both, and drop the cached update answer so the card
+         stops offering the version that is now installed. */
+      function updateSettled(result) {
+        sourceState = { known: false, map: null };
+        sourceStateAt = 0;
+        loadSourceState().then(function (fresh) {
+          publishSourceState(fresh);
+        });
+        updatesCache = { at: 0, value: null };
+        loadUpdates(true).then(function (next) {
+          setUpdates(next);
+        });
+        if (result && result.ok) runSync({ silent: true });
+      }
 
       /* Change one connector, then re-read the Host so the row flips to its
          new state without a page reload. A `restart-required` answer is shown
@@ -3336,10 +4080,12 @@ window.__ModuleLoader__.load({
                           state: item.state,
                           t: t,
                           busy: installing.has(item.key),
+                          update: updates.map === null ? null : updates.map.get(item.key),
                           outcomeKey: installOutcome ? installOutcome.key : null,
                           outcome: installOutcome ? installOutcome.result : null,
                           outcomeKind: installOutcome ? installOutcome.kind : null,
                           onInstall: installConnector,
+                          onUpdate: openUpdate,
                           onEnable: enableConnector
                         });
                       }
@@ -3351,6 +4097,8 @@ window.__ModuleLoader__.load({
                         toggle: item.toggle ? {
                           key: item.key,
                           busy: installing.has(item.key),
+                          update: updates.map === null ? null : updates.map.get(item.key),
+                          onUpdate: openUpdate,
                           onToggle: enableConnector
                         } : null
                       });
@@ -3368,12 +4116,22 @@ window.__ModuleLoader__.load({
                     )
               ),
           )
-        )
+        ),
+        updateTarget === null ? null : h(UpdateDialog, {
+          key: 'update:' + updateTarget.key,
+          target: updateTarget,
+          t: t,
+          onClose: function () { setUpdateTarget(null); },
+          onSettled: updateSettled
+        })
       );
     }
 
     const CSS = `
-.cr-page {
+/* The dialog is a sibling of the page, not inside it, so it must carry the
+   token scope itself: var(--cr-card) with no definition in scope computes to
+   transparent, which is exactly what an unstyled-looking dialog is. */
+.cr-page, .cr-modal-scrim {
   --cr-bg: var(--dsw-alias-bg-base, #141518);
   --cr-card: var(--dsw-alias-bg-layer-1, #1c1d21);
   --cr-card2: var(--dsw-alias-bg-layer-2, #24252b);
@@ -3723,7 +4481,7 @@ window.__ModuleLoader__.load({
 }
 .cr-conn-body { display: flex; align-items: flex-start; min-height: 38px; }
 .cr-conn-hint { margin: 0; color: var(--cr-sub); font-size: 11px; line-height: 1.55; }
-.cr-conn-action { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.cr-conn-action { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 /* One row, one height: whatever the row's tallest card needs, every card in it
    takes, so the grid reads as a table instead of a ragged column. The extra
    height lands above the foot, which stays pinned to the bottom edge (the foot
@@ -3731,7 +4489,8 @@ window.__ModuleLoader__.load({
    with the credit cards for the same reason: a short dashed box beside a tall
    credit card is exactly the uneven row this rule removes. */
 .cr-grid { align-items: stretch; }
-.cr-card-switch { margin-left: auto; height: 23px; padding: 0 9px; font-size: 10.5px; }
+.cr-card-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.cr-card-switch { height: 23px; padding: 0 9px; font-size: 10.5px; }
 .cr-card-switch svg { opacity: .75; }
 .cr-src-repo {
   color: var(--cr-sub); font-size: 10px; opacity: .72; text-decoration: none;
@@ -3742,6 +4501,83 @@ window.__ModuleLoader__.load({
 .cr-src-outcome { font-size: 10px; line-height: 1.45; margin-top: 1px; }
 .cr-src-outcome-ok { color: var(--cr-ok); }
 .cr-src-outcome-error { color: var(--cr-error); }
+.cr-origin-ver { font-variant-numeric: tabular-nums; opacity: .78; }
+/* The update action sits beside the card's own action and is the only
+   brand-tinted control in the foot, so "there is a newer version" reads at a
+   glance without a second badge competing with the state badge. */
+.cr-update-btn {
+  border-color: color-mix(in srgb, var(--cr-brand) 42%, var(--cr-border));
+  color: var(--cr-brand);
+  background: color-mix(in srgb, var(--cr-brand) 9%, transparent);
+}
+.cr-update-btn:hover:not(:disabled) {
+  color: var(--cr-brand);
+  border-color: color-mix(in srgb, var(--cr-brand) 58%, var(--cr-border));
+  background: color-mix(in srgb, var(--cr-brand) 15%, transparent);
+}
+.cr-update-ver { font-variant-numeric: tabular-nums; opacity: .72; }
+/* The update dialog: a plain card over a dimmed page, the steps in a recessed
+   panel, one action at the bottom. It stays open while the Host works — the
+   close control is disabled — because closing it would hide the only place
+   the outcome is reported. */
+.cr-modal-scrim {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, #000 32%, transparent);
+  animation: cr-fade-in .14s ease-out;
+}
+.cr-modal {
+  width: min(420px, 100%); outline: none;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--cr-border); border-radius: 16px;
+  background: var(--cr-card);
+  box-shadow: 0 24px 64px color-mix(in srgb, #000 34%, transparent), 0 2px 10px color-mix(in srgb, #000 16%, transparent);
+  animation: cr-modal-in .16s ease-out;
+}
+.cr-modal-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 14px 0 18px;
+}
+.cr-modal-title { margin: 0; font-size: 14.5px; font-weight: 650; letter-spacing: -.01em; }
+.cr-modal-close {
+  width: 28px; height: 28px; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 8px; background: transparent; color: var(--cr-sub);
+  cursor: pointer; transition: color .15s, background-color .15s;
+}
+.cr-modal-close:hover:not(:disabled) {
+  color: var(--cr-text);
+  background: var(--dsw-alias-interactive-bg-hover, color-mix(in srgb, var(--cr-text) 8%, transparent));
+}
+.cr-modal-close:disabled { opacity: .4; cursor: default; }
+.cr-modal-close:focus-visible, .cr-modal-action:focus-visible { outline: 2px solid var(--cr-brand); outline-offset: 2px; }
+.cr-modal-steps {
+  margin: 12px 18px 0; padding: 4px 12px;
+  border: 1px solid var(--cr-border); border-radius: 12px;
+  background: var(--cr-card2);
+}
+.cr-step {
+  display: flex; align-items: center; gap: 9px;
+  min-height: 36px; color: var(--cr-text);
+  font-size: 12px; line-height: 1.4;
+}
+.cr-step-icon {
+  width: 16px; height: 16px; flex: 0 0 auto; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.cr-step-icon .cr-spin { width: 11px; height: 11px; border-width: 1.5px; }
+.cr-step-done .cr-step-icon { color: var(--cr-ok); background: color-mix(in srgb, var(--cr-ok) 16%, transparent); }
+.cr-step-active .cr-step-icon { color: var(--cr-brand); }
+.cr-step-active .cr-step-label { font-weight: 560; }
+.cr-step-pending { color: var(--cr-sub); }
+.cr-step-pending .cr-step-icon { border: 1.5px solid var(--cr-border2); }
+.cr-step-error .cr-step-icon { color: var(--cr-error); background: color-mix(in srgb, var(--cr-error) 15%, transparent); }
+.cr-modal-note { margin: 10px 18px 0; color: var(--cr-sub); font-size: 11.5px; line-height: 1.55; }
+.cr-modal-note-done { color: var(--cr-ok); }
+.cr-modal-note-error { color: var(--cr-error); }
+.cr-modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 14px 18px 16px; }
+.cr-modal-action { min-width: 84px; height: 30px; }
 .cr-empty {
   display: flex; flex-direction: column; align-items: center; gap: 10px;
   margin-top: 18px;
@@ -3765,6 +4601,8 @@ window.__ModuleLoader__.load({
 @keyframes cr-pop { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes cr-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes cr-rotate { to { transform: rotate(360deg); } }
+@keyframes cr-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cr-modal-in { from { opacity: 0; transform: translateY(6px) scale(.99); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 880px) {
   .cr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -3790,7 +4628,7 @@ window.__ModuleLoader__.load({
   .cr-account { max-width: 160px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cr-card, .cr-auto-menu { animation: none; }
+  .cr-card, .cr-auto-menu, .cr-modal, .cr-modal-scrim { animation: none; }
   .cr-card:hover { transform: none; }
   .cr-spin { animation-duration: 1.4s; }
 }

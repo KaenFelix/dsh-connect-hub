@@ -11,6 +11,8 @@
  *     so the panel can offer the action its row actually needs.
  */
 
+import { randomUUID } from 'node:crypto';
+
 /* Loader fiber states, mirrored from Cordis (FiberState). A connector counts as
    usable only when its fiber is ACTIVE: a disabled row has no fiber at all, and
    a failed one has a fiber that never got its routes mounted. */
@@ -25,6 +27,12 @@ const FIBER_ACTIVE = 2;
    route takes a connector KEY, never a package spec, so a compromised page (or
    a crafted request) cannot turn this into an arbitrary package installer. */
 const CONNECTORS = [
+  /* Loomy is served by a gateway plugin rather than a desktop-client shim: the
+     kit owns the Python gateway, the account pool and the credits route, and
+     this hub only reads its `/state`. Same key/package contract as the other
+     five, so install / enable / disable work through the ordinary manager
+     path and never accept a package name from the page. */
+  { key: 'loomy', module: 'dsh-connect-loomy-kit', package: 'dsh-connect-loomy-kit' },
   { key: 'trae', module: 'dsh-connect-trae', package: 'dsh-connect-trae' },
   { key: 'workbuddy', module: 'dsh-connect-workbuddy', package: 'dsh-connect-workbuddy' },
   { key: 'meoo', module: 'dsh-connect-meoo', package: 'dsh-connect-meoo' },
@@ -37,6 +45,14 @@ const INSTALL_ROUTE = '/plugins/dsh-connect-hub/install';
 /* One route for both directions: `{ key, enabled }`. Kept at the old `enable`
    path so a page loaded before this change keeps working. */
 const SWITCH_ROUTE = '/plugins/dsh-connect-hub/enable';
+/* Version checks and the update itself. A check runs `pnpm view` a few times
+   per package, so its answer is cached; the update streams the Host's own
+   `plugin-manager/update-state` steps back as one JSON object per line, which
+   is what lets the dialog show "停止并移除" before "安装" instead of guessing. */
+const UPDATES_ROUTE = '/plugins/dsh-connect-hub/updates';
+const UPDATE_ROUTE = '/plugins/dsh-connect-hub/update';
+const UPDATE_CHECK_TTL_MS = 10 * 60 * 1000;
+const UPDATE_CHECK_RETRY_MS = 60 * 1000;
 
 /** Read the Loader's live entries. Returns `undefined` when there is no Loader. */
 function readEntries(ctx) {
@@ -106,6 +122,244 @@ async function readBundles(ctx) {
   } catch (error) {
     return undefined;
   }
+}
+
+/* --- updates -------------------------------------------------------------
+ *
+ * A connector is a published bundle, so "is there a newer one" is a question
+ * the Host's plugin manager can already answer: `listBundles` marks a package
+ * `update: 'registry'` when it came from a registry, and `listVersions` reads
+ * the versions published after the installed one. Neither is free (each check
+ * runs `pnpm view` a few times), so answers are cached per package and an
+ * in-flight check is shared by every reader.
+ */
+
+/** Both halves of the update API exist: newer Hosts answer, older ones do not. */
+function updateCheckUsable(manager) {
+  return !!manager
+    && typeof manager.listVersions === 'function'
+    && typeof manager.updateBundle === 'function';
+}
+
+/**
+ * The newest published version that may replace the installed one.
+ *
+ * A version without a bundle patch cannot be mounted here, a prerelease is not
+ * what "更新" means by default, a deprecated build should not be installed, and
+ * one whose `engines.dsh` or peers reject this DSH would be refused by the
+ * manager after the old version was already removed. Skipping all four here is
+ * what keeps the offered version the one the update will accept.
+ */
+function newestInstallable(answer) {
+  if (!answer || answer.status !== 'listed' || !Array.isArray(answer.versions)) return null;
+  return answer.versions.find(function (version) {
+    return !!version
+      && version.bundle === true
+      && version.prerelease !== true
+      && version.deprecated === undefined
+      && version.incompatible === undefined;
+  }) || null;
+}
+
+/**
+ * Per-mount caches: `checks` answers by package name (`state: 'failed'`
+ * entries are retried sooner), `runs` keeps two readers from starting two
+ * `pnpm view` runs for the same package. Keyed by the plugin's context so a
+ * reload starts with no stale answer.
+ */
+const updateStates = new WeakMap();
+
+function updateStateOf(ctx) {
+  let state = updateStates.get(ctx);
+  if (state === undefined) {
+    state = { checks: new Map(), runs: new Map() };
+    updateStates.set(ctx, state);
+  }
+  return state;
+}
+
+function freshUpdate(state, connector) {
+  const entry = state.checks.get(connector.package);
+  if (!entry) return null;
+  const ttl = entry.state === 'failed' ? UPDATE_CHECK_RETRY_MS : UPDATE_CHECK_TTL_MS;
+  return Date.now() - entry.checkedAt < ttl ? entry : null;
+}
+
+/**
+ * Check one package's published versions.
+ *
+ * The promise resolves to the cached entry; its rejection is swallowed by the
+ * caller-owned copy below, because this is started in the background by the
+ * listing route and nobody awaits that particular run.
+ */
+function startUpdateCheck(state, manager, connector, installedVersion) {
+  const running = state.runs.get(connector.package);
+  if (running !== undefined) return running;
+  const run = (async function () {
+    let entry;
+    try {
+      const answer = await manager.listVersions(connector.package, {});
+      /* A check that never reached the registry is not a "no update" answer:
+         recording it as one would hide the update for the whole cache
+         lifetime, so it takes the failed path (and its shorter lifetime). */
+      if (!answer || answer.status !== 'listed') {
+        const problem = answer && typeof answer.problem === 'string' ? answer.problem : 'check-failed';
+        const refusal = new Error(answer && typeof answer.reason === 'string' ? answer.reason : problem);
+        refusal.code = problem;
+        throw refusal;
+      }
+      const candidate = newestInstallable(answer);
+      entry = {
+        key: connector.key,
+        package: connector.package,
+        installedVersion: installedVersion,
+        latestVersion: candidate === null ? null : candidate.version,
+        available: candidate !== null,
+        source: answer && answer.status === 'listed' && typeof answer.registry === 'string'
+          ? answer.registry
+          : null,
+        state: 'ready',
+        checkedAt: Date.now()
+      };
+    } catch (error) {
+      entry = {
+        key: connector.key,
+        package: connector.package,
+        installedVersion: installedVersion,
+        latestVersion: null,
+        available: false,
+        source: null,
+        /* A registry that was briefly unreachable must not hide an update for
+           ten minutes, so a failure carries a shorter lifetime. */
+        state: 'failed',
+        code: error && typeof error.code === 'string' ? error.code : 'check-failed',
+        checkedAt: Date.now()
+      };
+    }
+    state.checks.set(connector.package, entry);
+    return entry;
+  })();
+  state.runs.set(connector.package, run);
+  run.catch(function () {
+    /* Cached above; this only keeps a background run from rejecting. */
+  }).finally(function () {
+    state.runs.delete(connector.package);
+  });
+  return run;
+}
+
+/**
+ * The update inventory the panel reads.
+ *
+ * Only installed registry bundles are listed: a `link:` or `git` copy has no
+ * published version to compare with, and a package that is not installed has
+ * nothing to update. Connectors still being checked are returned as
+ * `state: 'checking'` with `checking: [key]`, so the page can ask again
+ * instead of waiting on a request that would sit here for half a minute.
+ */
+async function updatesDocument(ctx) {
+  const manager = ctx.get('pluginManager');
+  if (!updateCheckUsable(manager)) {
+    return { supported: false, checkedAt: null, connectors: [], checking: [] };
+  }
+  const state = updateStateOf(ctx);
+  const bundles = await readBundles(ctx);
+  /* No bundle inventory: this Host cannot tell a registry copy from a link, so
+     it offers no update rather than guessing. */
+  if (bundles === undefined) {
+    return { supported: true, checkedAt: null, connectors: [], checking: [] };
+  }
+  const connectors = [];
+  const checking = [];
+  CONNECTORS.forEach(function (connector) {
+    const row = bundles.get(connector.package);
+    if (!row || row.installed !== true || row.availability === 'missing') return;
+    if (row.update !== 'registry' || typeof row.version !== 'string') return;
+    const cached = freshUpdate(state, connector);
+    if (cached !== null) {
+      connectors.push(cached);
+      return;
+    }
+    checking.push(connector);
+    startUpdateCheck(state, manager, connector, row.version);
+    connectors.push({
+      key: connector.key,
+      package: connector.package,
+      installedVersion: row.version,
+      latestVersion: null,
+      available: false,
+      source: null,
+      state: 'checking'
+    });
+  });
+  return {
+    supported: true,
+    checkedAt: Date.now(),
+    connectors: connectors,
+    checking: checking.map(function (connector) { return connector.key; })
+  };
+}
+
+/**
+ * What the update route needs to start one: the installed version, the target
+ * version, and the registry that listed it. A code instead means "nothing to
+ * do", which is answered as JSON without opening a stream.
+ */
+async function resolveUpdate(ctx, manager, connector) {
+  const state = updateStateOf(ctx);
+  const bundles = await readBundles(ctx);
+  const row = bundles === undefined ? undefined : bundles.get(connector.package);
+  if (!row || row.installed !== true || row.availability === 'missing') return { code: 'not-installed' };
+  if (row.update !== 'registry' || typeof row.version !== 'string') return { code: 'not-updatable' };
+  let entry = freshUpdate(state, connector);
+  /* A version that changed since the check (an update from another surface)
+     makes the cached target stale; ask again in that case. */
+  if (entry === null || entry.installedVersion !== row.version) {
+    try {
+      entry = await startUpdateCheck(state, manager, connector, row.version);
+    } catch (error) {
+      return { code: 'check-failed' };
+    }
+  }
+  if (!entry || entry.available !== true || typeof entry.latestVersion !== 'string') {
+    return { code: entry && entry.state === 'failed' ? 'check-failed' : 'up-to-date' };
+  }
+  return { from: row.version, to: entry.latestVersion, source: entry.source };
+}
+
+/** `applied`, `restart-required` and `overridden` all mean the change was kept. */
+const UPDATE_KEPT = ['applied', 'restart-required', 'overridden'];
+
+/**
+ * One update outcome as the dialog words it.
+ *
+ * `installedVersion` is read back from the bundle inventory rather than taken
+ * from the manager's answer: pnpm's release-age policy can install a different
+ * build than the one asked for, and the dialog should not claim a version that
+ * is not on disk.
+ */
+function updateReport(outcome, connector, target, installedVersion) {
+  const body = outcome && outcome.result ? outcome.result : null;
+  const application = body && typeof body.application === 'string' ? body.application : 'failed';
+  const restore = body && body.restore ? body.restore : null;
+  return {
+    ok: UPDATE_KEPT.indexOf(application) !== -1,
+    key: connector.key,
+    package: connector.package,
+    from: target.from,
+    to: target.to,
+    installedVersion: installedVersion,
+    application: application,
+    step: outcome && typeof outcome.step === 'string' ? outcome.step : null,
+    restartReason: body && typeof body.restartReason === 'string' ? body.restartReason : null,
+    /* The manager installs the old version back when the new one fails; saying
+       so is friendlier than a bare "failed". */
+    restored: !!(restore && restore.application === 'applied'),
+    code: body && body.error && typeof body.error.code === 'string' ? body.error.code : null,
+    diagnostic: body && body.error && typeof body.error.diagnostic === 'string'
+      ? body.error.diagnostic.slice(0, 400)
+      : null
+  };
 }
 
 /**
@@ -207,13 +461,17 @@ async function snapshot(ctx) {
     managed: bundles !== undefined,
     connectors: CONNECTORS.map(function (connector) {
       const state = stateOf(entries, bundles, connector.module, connector.package);
+      const bundle = bundles === undefined ? undefined : bundles.get(connector.package);
       return {
         key: connector.key,
         module: connector.module,
         package: connector.package,
         installed: state.installed,
         enabled: state.enabled,
-        available: state.available
+        available: state.available,
+        /* Read-only, for the card's "v4.18.8": which build is on disk. The
+           update route reports the target; this is what is actually installed. */
+        version: bundle && typeof bundle.version === 'string' ? bundle.version : null
       };
     })
   };
@@ -430,6 +688,29 @@ export function apply(ctx) {
       }
     });
 
+    /* Which installed connectors have a newer published version. Answers from
+       a per-package cache; a package never checked comes back as
+       `state: 'checking'` and starts its check here, so this route stays fast
+       even though a check is a few `pnpm view` runs. */
+    const updatesDispose = server.register({
+      kind: 'exact',
+      path: UPDATES_ROUTE,
+      handler: async function (req, res) {
+        if (req.method !== 'GET' && req.method !== 'HEAD') {
+          res.writeHead(405, { allow: 'GET, HEAD' });
+          res.end();
+          return;
+        }
+        let document;
+        try {
+          document = await updatesDocument(ctx);
+        } catch (error) {
+          document = { supported: true, checkedAt: null, connectors: [], checking: [] };
+        }
+        json(res, 200, document);
+      }
+    });
+
     const installDispose = server.register({
       kind: 'exact',
       path: INSTALL_ROUTE,
@@ -462,6 +743,118 @@ export function apply(ctx) {
         } catch (error) {
           failedChange(res, connector, error);
         }
+      }
+    });
+
+    /* Replace one connector with its newest published version.
+ 
+       The answer is a stream of JSON objects, one per line: the Host's own
+       update steps (`checking`, `removing`, `installing`, `restoring`) as they
+       happen, then one `result`. The dialog shows those steps instead of
+       guessing at a sequence, and the stream leaves the request open for the
+       whole pnpm run without a second polling route.
+ 
+       A refusal (no manager, not installed, not a registry copy, nothing newer)
+       is plain JSON, so the page can word it without opening the dialog. */
+    const updateDispose = server.register({
+      kind: 'exact',
+      path: UPDATE_ROUTE,
+      handler: async function (req, res) {
+        const request = await connectorRequest(req, res);
+        if (request === null) return;
+        const connector = request.connector;
+        const manager = ctx.get('pluginManager');
+        if (!updateCheckUsable(manager)) {
+          json(res, 200, {
+            ok: false,
+            state: 'unavailable',
+            code: 'update-unavailable',
+            package: connector.package,
+            key: connector.key
+          });
+          return;
+        }
+        let target;
+        try {
+          target = await resolveUpdate(ctx, manager, connector);
+        } catch (error) {
+          failedChange(res, connector, error);
+          return;
+        }
+        if (!target || typeof target.to !== 'string') {
+          json(res, 200, {
+            ok: false,
+            package: connector.package,
+            key: connector.key,
+            code: (target && target.code) || 'up-to-date'
+          });
+          return;
+        }
+        res.writeHead(200, {
+          'content-type': 'application/x-ndjson; charset=utf-8',
+          'cache-control': 'no-store',
+          'x-accel-buffering': 'no'
+        });
+        /* A page that goes away mid-update leaves a dead socket. The update
+           itself keeps going and the result is still written to the profile;
+           the write error just must not take the Host down with it. */
+        if (typeof res.on === 'function') res.on('error', function () {});
+        const send = function (message) {
+          if (res.writableEnded || res.destroyed) return;
+          res.write(JSON.stringify(message) + '\n');
+        };
+        const requestId = randomUUID();
+        let disposeSteps = null;
+        /* Subscribe on the root context, not this plugin's own: removing a
+           bundle can reload the profile (and this plugin with it) midway
+           through the update, which would dispose a listener owned by our
+           fiber right before `installing` is announced. The root survives that
+           reload, so the dialog keeps seeing steps. */
+        const watcher = ctx.root !== undefined && typeof ctx.root.on === 'function' ? ctx.root : ctx;
+        if (typeof watcher.on === 'function') {
+          let lastStep = null;
+          const dispose = watcher.on('plugin-manager/update-state', function (progress) {
+            if (!progress || progress.requestId !== requestId) return;
+            if (typeof progress.step !== 'string' || progress.step === lastStep) return;
+            lastStep = progress.step;
+            send({ type: 'step', step: progress.step });
+          });
+          if (typeof dispose === 'function') disposeSteps = dispose;
+        }
+        send({ type: 'start', from: target.from, to: target.to, source: target.source });
+        let outcome = null;
+        try {
+          outcome = await manager.updateBundle(connector.package, target.to, { requestId: requestId });
+        } catch (error) {
+          if (disposeSteps !== null) disposeSteps();
+          send({
+            type: 'result',
+            ok: false,
+            key: connector.key,
+            package: connector.package,
+            from: target.from,
+            to: target.to,
+            code: error && typeof error.code === 'string' ? error.code : 'operation-error',
+            diagnostic: error instanceof Error ? error.message.slice(0, 400) : String(error).slice(0, 400)
+          });
+          res.end();
+          return;
+        }
+        if (disposeSteps !== null) disposeSteps();
+        /* Read the version back from the inventory: pnpm's release-age policy
+           can install an older build than the one asked for, and the dialog
+           must say what is actually on disk. */
+        let installedVersion = null;
+        try {
+          const after = await readBundles(ctx);
+          const row = after === undefined ? undefined : after.get(connector.package);
+          if (row && typeof row.version === 'string') installedVersion = row.version;
+        } catch (error) {
+          /* The outcome still stands; the version simply stays unknown. */
+        }
+        updateStateOf(ctx).checks.delete(connector.package);
+        send(Object.assign({ type: 'result' }, updateReport(outcome, connector, target, installedVersion)));
+        res.end();
       }
     });
 
@@ -499,9 +892,11 @@ export function apply(ctx) {
     ctx.effect(function () {
       return function () {
         if (typeof stateDispose === 'function') stateDispose();
+        if (typeof updatesDispose === 'function') updatesDispose();
         if (typeof installDispose === 'function') installDispose();
+        if (typeof updateDispose === 'function') updateDispose();
         if (typeof switchDispose === 'function') switchDispose();
       };
-    }, 'dsh-connect-hub: connector state, install, and switch routes');
+    }, 'dsh-connect-hub: connector state, update, install, and switch routes');
   });
 }

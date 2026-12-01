@@ -1,6 +1,6 @@
 {
   "name": "dsh-connect-hub",
-  "version": "1.0.8",
+  "version": "1.1.0",
   "description": "One sidebar page for every DeepSeek Harness connector: see which platforms are installed and switched on, install or toggle them, and read their credit balances and expiry dates side by side.",
   "license": "MIT",
   "author": "Felix <kaenfelix@gmail.com>",
@@ -41,7 +41,9 @@
     "docs/screenshot-panel.jpg",
     "docs/screenshot-connector-states.jpg",
     "docs/screenshot-composer.jpg",
-    "docs/screenshot-backup.png"
+    "docs/screenshot-backup.png",
+    "docs/screenshot-update-button.jpg",
+    "docs/screenshot-update-dialog.jpg"
   ],
   "dsh": {
     "bundle": {
@@ -58,6 +60,7 @@
   },
   "scripts": {
     "smoke": "node scripts/smoke-load.mjs",
-    "test": "node scripts/smoke-load.mjs && node scripts/test-backup.mjs && node scripts/test-brand.mjs && node scripts/test-concurrency.mjs"
+    "test": "node scripts/smoke-load.mjs && node scripts/test-backup.mjs && node scripts/test-brand.mjs && node scripts/test-concurrency.mjs && node scripts/test-loomy-lots.mjs && node scripts/test-update.mjs && node scripts/test-dialog.mjs",
+    "verify:loomy": "node scripts/verify-loomy-source.mjs"
   }
 }

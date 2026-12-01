@@ -8,10 +8,11 @@
 
 所以：**新装一个连接器，只要它不在下表里，连接中心就不会去读它**。页面本身没有手工录入入口；要凭空造一条记录，只能自己写一份备份 JSON 再「导入」（见 README 的「导出 / 导入设置」），这样来的条目不会被同步刷新，但也不会被清理。
 
-## 已支持的五个来源
+## 已支持的六个来源
 
 | 服务 | 连接器包 | 仓库 | 读取的接口 | 用到的字段 |
 |---|---|---|---|---|
+| Loomy | [`dsh-connect-loomy-kit`](#)（本地插件，未发布） | 本仓库同级的 `dsh-loomy-kit` | `/plugins/dsh-connect-loomy-kit/state` | `accounts[]`（`available` / `balance` / `daily_balance` / `expire_at` / `session_days_left` / `userid` / `loginid_masked`）；`totals.available` |
 | Trae | [`dsh-connect-trae`](https://www.npmjs.com/package/dsh-connect-trae)（当前 4.18.8） | [dingminhua/dsh-connect-trae](https://github.com/dingminhua/dsh-connect-trae) | `/plugins/dsh-connect-trae/usage?region=cn&detail=full`<br>`/plugins/dsh-connect-trae/account-credits?region=cn` | `status`、`credits.available`、`credits.accounts[]`（`remain` / `expiresAtMs`）、`account.accountId`、`accounts[].generalAvailable` |
 | WorkBuddy | [`dsh-connect-workbuddy`](https://www.npmjs.com/package/dsh-connect-workbuddy)（当前 5.31.2） | [dingminhua/dsh-connect-workbuddy](https://github.com/dingminhua/dsh-connect-workbuddy) | `/plugins/dsh-connect-workbuddy/account-credits?region=cn` / `?region=global`<br>`/plugins/dsh-connect-workbuddy/usage?region=cn` / `?region=global` | `accounts[]`（`credits` / `nearestExpiryMs`）、`credits.packages[]`（`remain` / `expiresAtMs` / `cycleRefreshMs`）、`accountId` |
 | Meoo 秒悟 | [`dsh-connect-meoo`](https://www.npmjs.com/package/dsh-connect-meoo)（当前 0.0.6） | [xinstart-1/dsh-connect-meoo](https://github.com/xinstart-1/dsh-connect-meoo) | `/plugins/dsh-connect-meoo/status` | `login.name`、`points.available`、`points.nextExpiry`、`points.grants[]`（`remaining` / `expiresDate`） |
@@ -42,7 +43,7 @@
 
 `sourceKey` 形如 `qoder:{region}:{accountId}`，与 Trae 一样按 ID 而非账号名，避免改账号名后留下幽灵记录。
 
-## 新增第六个来源要改哪里
+## 新增第七个来源要改哪里
 
 Qoder 那次改动就是模板，一共四处（外加下面列出的 Host 开关状态登记）：
 
@@ -53,7 +54,75 @@ Qoder 那次改动就是模板，一共四处（外加下面列出的 Host 开�
 
 顺带把 `syncNone` / `emptyDesc`（「没有检测到 … 连接器」和空状态说明）里的服务清单补上新名字——这两条文案是枚举式的，不会自动跟着 `SYNC_SOURCES` 变。
 
+> Loomy 那次改动就是这份模板的一次完整实践：`syncLoomy()` + `CONNECTORS` 加一行 +
+> `SYNC_SOURCES` 加一行 + `SOURCE_SERVICE` / `SOURCE_INFO` / 内联 `ZH`/`EN` 各一条 +
+> 一张品牌图标。它同时暴露了两个此前的模板没提到的问题（见下节「Loomy 的三个特殊之处」）。
+
 注意 `sourceKey` 是去重与「改名残留」清理的主键（`mergeImported` / `pruneStale`，[client.js:831](../client.js#L831)、[client.js:885](../client.js#L885)），换 key 规则等于换账号身份，会让旧记录被当成幽灵清掉——Trae 早期按账号名建键、后来改按 `accountId`，就踩过这个坑。
+
+## Loomy 的三个特殊之处
+
+Loomy 的数据来自**另一个 DSH 插件**（`dsh-connect-loomy-kit` 的 Python 网关），而不是桌面客户端写在本地缓存里。这带来三件和另外五个来源不一样的事，三条都是刻意的：
+
+### 1. `total` 留空 —— 没有诚实的进度条分母
+
+实测同一瞬间的三个桶：`balance: 5000`、`daily_balance: 5000`、`available: 9991`。
+三者**并不满足** `available === balance + daily_balance`（上游返回三个独立字段，差值也不等于
+`points_used`）。把 `balance + daily_balance` 当分母会画出一条语义不明的进度条，所以
+`total: null`，卡片只显示数字。
+
+### 2. `expiresAt` 留空 —— 登录态到期不是积分到期
+
+Loomy 的积分**没有批次日期**（`/points/records` 只回 `balance` / `dailyBalance` /
+`availableBalance`，不带任何 per-grant 时间），而账号池里的 `expire_at`
+（实测 `session_days_left: 13.31`）是**会话令牌**的期限。把它写进 `expiresAt`
+曾经让弹框显示成「9,991 分 · 13 天后到期」，读起来像「这些积分两周内安全」，
+而每天赠送的那 5,000 分其实当天就会作废。
+
+现在这一路分成三件事：
+
+1. **`expiresAt: null`**：不再有任何「积分到期日」。
+2. **每日赠送是一条批次**：`daily_balance` 变成 `lots: [{ credits, expiresAt: 今天 }]`，
+   日期取账号计费时区的当天（`LOOMY_RESET_ZONE = 'Asia/Shanghai'`，见 `loomyDailyResetDate`）。
+   于是卡片显示「今天到期」、顶部「7 天内到期」把这笔算进去、排序也按今天排。
+   这是**推断**出来的日期：上游只说了「每日」，没说几点清零。如果实测是滚动 24 小时窗口，
+   这一条常量和这段逻辑要一起改，不能继续猜。
+3. **登录态到期留在 `note`**：`登录态 13 天后失效，需在 Loomy 客户端重新登录`，
+   渲染在卡片正文里，不再占着到期日的位置。
+
+每日额度用完后没有批次可报，此时 `dueOf` 为 `null`，`statusOf` 会把这一行当
+**`idle`**（`DATE_OPTIONAL_SOURCES` 里的来源）而不是「待补充」，徽标是
+`未提供到期日`——这是上游不给日期，不是记录缺字段；手工记录没有日期时仍然是「待补充」。
+
+### 4. 余额还没读到时也照样出行（和另外五个来源不同）
+
+网关刚起来的头一两秒，每个账号的 `available` 是 `null`，要等第一次额度读取才填上
+（实测：t+2s 仍为 `null`，t+4s 变成 `9991`）。另外五个来源在 `available === null` 时
+**跳过整行**——那是为了保护"只有余额读到才成立"的条目。
+
+Loomy 不一样：账号的**身份**（userid / 掩码手机号 / 登录态到期）在额度之前就已经可信，
+所以这里照常出行，`credits` 留 `null`，卡片显示 `—`，下一次同步自动补上数字。
+跳过它会产生一个很唬人的现象——**连接器显示「已接入」，但一张卡都没有**，
+而那正好发生在「DSH 刚重启、连接中心抢先同步」的那一刻。
+
+`mergeImported` 的更新路径是 `item.credits === null ? previous.credits : item.credits`，
+所以一次瞬时 `null` 也不会把已经读到的数字抹掉。
+
+配套地，插件在**启动/接管网关**之后会主动踢一次额度刷新（`POST /api/panel/refresh`，
+不 await），把那个空窗从"等后台线程（30 分钟）"压到一两秒。
+
+### 端到端自检
+
+`npm run verify:loomy` 会挂载真实的 `Page`、跑一次同步、再读回 localStorage 里落下的条目，
+逐条核对上面的映射（`credits === available`、`total === null`、`expiresAt === null`、
+每日赠送那条批次的日期是今天且积分不超过 `available`、`note` 已插值、`account` 是掩码手机号）。
+它读的是网关**实时**的 `/state`，网关没起时回落到 `/tmp/loomy-state.json` 快照。
+
+### 3. `note` 曾经会在首次同步时丢失（已修）
+
+`mergeImported` 的**新增**路径把 `note` 硬编码成 `''`，而**更新**路径保留它（`item.note || previous.note`）。
+另外五个来源都不设 `note`，所以这个不对称一直没暴露；Loomy 第一个设了，于是第一次同步的
+说明句消失、第二次才出现。两条路径现在对称了。
 
 ## 开关状态：只同步「装好且开着」的连接器
 
@@ -175,7 +244,44 @@ DSH 里一个连接器可以以两种互不相干的方式「关掉」：
 - **开启**（`enableConnector`）：`setBundleEnabled(pkg, true)` → 若回 `not-bundle` 则改走 `installBundle` → 再逐行放开仍被禁用的 Loader 行（`setPluginEnabled`）。
 - **关闭**（`disableConnector`）：`setBundleEnabled(pkg, false)`，即把 bundle 从 `dsh.profile.bundles` 移除**但保留依赖**。实测这会把该连接器留在「已安装 · 已关闭」这个状态，`package.json` 的 `dependencies` 和 `node_modules` 里的文件都不动，重新启用不需要任何下载。只有当这个包根本不是 bundle 时（`not-bundle`）才退回关掉它的 Loader 行。
 
-**安全边界**（这是关键，别改）：安装与开关两条路由都只接受连接器的 **key**（`trae` / `workbuddy` / `meoo` / `madao` / `qoder`），包名由 Host 侧的 `CONNECTORS` 白名单决定。前端**永远无法**传入任意包名——测试里 `{"key":"react"}` 会被 400 `unknown-connector` 拒绝，带了额外 `package` 字段也会被忽略。另外：非 POST 返回 405，非本机回环 Origin 返回 403，没有 `pluginManager` 服务时返回 `management-required` 而不是假装成功。
+**安全边界**（这是关键，别改）：安装、开关与更新三条路由都只接受连接器的 **key**（`trae` / `workbuddy` / `meoo` / `madao` / `qoder`），包名由 Host 侧的 `CONNECTORS` 白名单决定。前端**永远无法**传入任意包名——测试里 `{"key":"react"}` 会被 400 `unknown-connector` 拒绝，带了额外 `package` 字段也会被忽略。另外：非 POST 返回 405，非本机回环 Origin 返回 403，没有 `pluginManager` 服务时返回 `management-required` 而不是假装成功。
+
+### 更新：Host 的版本 API，不是自己比版本
+
+连接器是发布在注册表上的 bundle，装久了自然会落后。判断「有没有新版」只用插件管理器自己的两个能力，前端既不查注册表也不比较版本：
+
+- `listBundles()` 的 `update` 字段标出可更新的包：以自身包名、按注册表 spec 保存的第三方 profile 依赖是 `registry`，`link:` / `git` / 别名装有别的值或没有这个字段；
+- `listVersions(pkg, {})` 读出比已安装版本新的已发布版本，含 `version`、`bundle`、`prerelease`、`deprecated`、`incompatible` 与回答的 `registry`。
+
+候选版本必须同时满足：`bundle === true`、不是预发布、没被弃用、`incompatible` 不存在（`engines.dsh` 或 DSH peer 接受当前版本）。四个条件缺一个就跳过——否则会先移除旧版、再被管理器拒绝，白白停一次服务，这正是 `updateBundle` 自己也会在 `step: 'check'` 拦下的情况。
+
+`GET /plugins/dsh-connect-hub/updates` 不会为了版本查询把请求挂住：有缓存（10 分钟；失败 1 分钟）就直接答，没有就返回 `state: 'checking'` 并在后台启动检查，同时把 key 放进 `checking`，页面隔 2.5 秒再问。同一包的并发检查会被合并，所以轮询不会叠出一堆 `pnpm view`。
+
+| 字段 | 含义 |
+|---|---|
+| `supported` | 这台 Host 有没有 `listVersions` + `updateBundle`；`false` 时前端不画按钮 |
+| `connectors[].state` | `checking`（后台在查）或 `ready`（已有答案；可能 `available: false`）或 `failed` |
+| `connectors[].installedVersion` | 从 bundle 清单读到的已装版本 |
+| `connectors[].latestVersion` | 可安装的最新版本；`available: false` 时为 `null` |
+| `connectors[].source` | 回答的注册表；更新会从它安装 |
+| `checking` | 仍在查的 key，页面据此再问一次 |
+
+`POST /plugins/dsh-connect-hub/update`（body `{ key }`）的响应是 `application/x-ndjson`，一行一个 JSON：
+
+```
+{"type":"start","from":"4.18.8","to":"4.18.9","source":"https://registry.npmjs.org/"}
+{"type":"step","step":"checking"}
+{"type":"step","step":"removing"}
+{"type":"step","step":"installing"}
+{"type":"result","ok":true,"from":"4.18.8","to":"4.18.9","installedVersion":"4.18.9","application":"applied","restored":false}
+```
+
+- `step` 转发的是 Host 自己 `plugin-manager/update-state` 里属于本次 `requestId` 的事件（`checking` / `removing` / `installing` / `restoring`），所以对话框里的「停止并移除」不是前端猜的时间轴。`requestId` 随 `updateBundle` 一起传下去。
+- `result.installedVersion` 是更新后**重新读 bundle 清单**得到的，不是管理器回报的目标版本：pnpm 的 `minimumReleaseAge` 可能把 `@latest` 装成更旧的构建，界面只该说磁盘上真实的那个版本。
+- `application` 为 `applied` / `restart-required` / `overridden` 都算成功；失败时 `code` 来自管理器的错误码，`restored: true` 表示管理器已把旧版装回来。
+- 拒绝是普通 JSON，不会开流：`not-installed`、`not-updatable`（`link:` / `git` 副本）、`up-to-date`、`check-failed`、`update-unavailable`（Host 没有更新 API，DSH < 0.2.2）。`unknown-connector` 仍是 400。
+
+安全边界与另两条写路由完全一致：只接受 `CONNECTORS` 里的 key，非 POST 405，非回环 Origin 403；前端传不了包名，也就无法让这条路由去装任意包。更新**不会**改动 `enabled`：关闭着的连接器更新完还是关着的。
 
 ### 一个不明显的坑：`already-installed` 不等于已挂载
 
